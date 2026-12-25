@@ -1,0 +1,542 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400&display=swap");
+
+:root {
+  --bg: #050816;
+  --gold: #f5c46b;
+  --rose: #e8b4a0;
+  --crimson: #c2185b;
+  --emerald: #0b6e4f;
+  --white: rgba(255, 255, 255, 0.92);
+  --muted: rgba(255, 255, 255, 0.55);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--white);
+  font-family: "Inter", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+body.locked {
+  overflow: hidden;
+}
+
+#scroll-track {
+  height: 700vh;
+  width: 1px;
+  pointer-events: none;
+}
+
+.canvas-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.canvas-wrap canvas {
+  display: block;
+}
+
+/* ------------------------------------------------------------------ */
+/* Overlay text                                                        */
+/* ------------------------------------------------------------------ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 35%,
+    rgba(5, 8, 22, 0.35) 100%
+  );
+}
+
+.chapter-copy {
+  position: absolute;
+  inset: 0;
+}
+
+.chapter-text,
+.year {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(92vw, 1200px);
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  line-height: 0.9;
+  opacity: 0;
+  transform: translate(-50%, -50%) translateY(18px) scale(0.98);
+  transition:
+    opacity 1.4s ease,
+    transform 1.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  text-shadow:
+    0 0 40px rgba(245, 196, 107, 0.22),
+    0 0 120px rgba(245, 196, 107, 0.12);
+  user-select: none;
+}
+
+.text-christmas {
+  font-size: clamp(3.5rem, 13vw, 13rem);
+  font-style: italic;
+  letter-spacing: -0.01em;
+  background: linear-gradient(
+    110deg,
+    #fff7e6 0%,
+    var(--gold) 35%,
+    var(--rose) 55%,
+    #fff7e6 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-newyear {
+  font-size: clamp(2.2rem, 6vw, 6.5rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%) translateY(-7vh) scale(0.98);
+  color: var(--white);
+}
+
+.text-year {
+  font-size: clamp(7rem, 22vw, 22rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  transform: translate(-50%, -50%) translateY(7vh) scale(0.96);
+  background: linear-gradient(
+    180deg,
+    #fff7e6 0%,
+    var(--gold) 45%,
+    var(--rose) 80%,
+    var(--crimson) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+[data-chapter="christmas"] .text-christmas {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+[data-chapter="newyear"] .text-newyear {
+  opacity: 1;
+  transform: translate(-50%, -50%) translateY(-7vh) scale(1);
+}
+
+[data-chapter="newyear"] .text-year {
+  opacity: 1;
+  transform: translate(-50%, -50%) translateY(7vh) scale(1);
+  transition-delay: 0.15s;
+}
+
+/* ------------------------------------------------------------------ */
+/* Small captions                                                      */
+/* ------------------------------------------------------------------ */
+
+.caption {
+  position: absolute;
+  left: 50%;
+  bottom: 8vh;
+  transform: translateX(-50%) translateY(10px);
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  transition:
+    opacity 1.6s ease,
+    transform 1.6s ease;
+  white-space: nowrap;
+}
+
+[data-chapter="tree"] .cap-tree,
+[data-chapter="portal"] .cap-portal,
+[data-chapter="aurora"] .cap-aurora,
+[data-chapter="newyear"] .cap-newyear {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll hint                                                         */
+/* ------------------------------------------------------------------ */
+
+.scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 4vh;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+[data-chapter="arrival"] .scroll-hint {
+  opacity: 1;
+}
+
+.scroll-hint::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 34px;
+  margin: 12px auto 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(245, 196, 107, 0.7),
+    transparent
+  );
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scaleY(0.6);
+    transform-origin: top;
+  }
+  50% {
+    opacity: 0.9;
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Entry screen                                                        */
+/* ------------------------------------------------------------------ */
+
+.entry {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background:
+    radial-gradient(
+      circle at 50% 38%,
+      rgba(245, 196, 107, 0.16),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 80% 80%,
+      rgba(194, 24, 91, 0.12),
+      transparent 45%
+    ),
+    linear-gradient(180deg, #050816 0%, #0a0f2a 58%, #050816 100%);
+  overflow: hidden;
+}
+
+.entry-glow {
+  position: absolute;
+  width: min(70vw, 700px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(245, 196, 107, 0.12),
+    transparent 65%
+  );
+  filter: blur(30px);
+  animation: breathe 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.eyebrow {
+  position: relative;
+  margin: 0 0 18px;
+  font-size: 0.66rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.entry h1 {
+  position: relative;
+  margin: 0;
+  max-width: 12ch;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(3.2rem, 10vw, 9rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  background: linear-gradient(
+    115deg,
+    #fff7e6 0%,
+    var(--gold) 42%,
+    var(--rose) 65%,
+    #fff7e6 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sub {
+  position: relative;
+  max-width: 34ch;
+  margin: 22px 0 34px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  font-weight: 300;
+  color: var(--muted);
+}
+
+.enter {
+  position: relative;
+  appearance: none;
+  border: 1px solid rgba(245, 196, 107, 0.55);
+  background: rgba(245, 196, 107, 0.08);
+  color: var(--gold);
+  padding: 14px 30px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.5s ease,
+    color 0.5s ease,
+    transform 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+.enter:hover {
+  background: rgba(245, 196, 107, 0.18);
+  color: #fff7e6;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(245, 196, 107, 0.18);
+}
+
+.tiny {
+  position: relative;
+  margin: 18px 0 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sound toggle                                                        */
+/* ------------------------------------------------------------------ */
+
+.sound-toggle {
+  position: fixed;
+  top: 22px;
+  right: 22px;
+  z-index: 20;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(5, 8, 22, 0.45);
+  color: rgba(255, 255, 255, 0.7);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.6rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  transition:
+    border-color 0.4s ease,
+    color 0.4s ease,
+    background 0.4s ease;
+}
+
+.sound-toggle:hover {
+  border-color: rgba(245, 196, 107, 0.55);
+  color: var(--gold);
+  background: rgba(5, 8, 22, 0.65);
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion                                                      */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-text,
+  .year,
+  .caption,
+  .scroll-hint,
+  .entry-glow {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
+/* ================================================================== */
+/* Mobile & portrait tuning                                            */
+/* ================================================================== */
+
+@media (max-width: 768px), (orientation: portrait) {
+  .chapter-text,
+  .year {
+    width: 94vw;
+  }
+
+  .text-christmas {
+    font-size: clamp(2.8rem, 15vw, 8rem);
+    letter-spacing: -0.015em;
+  }
+
+  .text-newyear {
+    font-size: clamp(1.9rem, 7vw, 3.4rem);
+    letter-spacing: 0.1em;
+    transform: translate(-50%, -50%) translateY(-11vh) scale(0.98);
+  }
+
+  .text-year {
+    font-size: clamp(6rem, 30vw, 14rem);
+    transform: translate(-50%, -50%) translateY(9vh) scale(0.96);
+  }
+
+  [data-chapter="newyear"] .text-newyear {
+    transform: translate(-50%, -50%) translateY(-11vh) scale(1);
+  }
+
+  [data-chapter="newyear"] .text-year {
+    transform: translate(-50%, -50%) translateY(9vh) scale(1);
+  }
+
+  .caption {
+    bottom: 6vh;
+    font-size: 0.58rem;
+    letter-spacing: 0.28em;
+  }
+
+  .scroll-hint {
+    bottom: 3vh;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+  }
+
+  .scroll-hint::after {
+    height: 24px;
+    margin-top: 8px;
+  }
+
+  /* sound toggle: bottom-centre pill on phones */
+  .sound-toggle {
+    top: auto;
+    right: auto;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+  }
+
+  /* entry screen */
+  .entry h1 {
+    font-size: clamp(2.6rem, 13vw, 5.5rem);
+    max-width: 10ch;
+  }
+
+  .sub {
+    font-size: 0.82rem;
+    margin: 18px 0 28px;
+    max-width: 28ch;
+  }
+
+  .enter {
+    padding: 12px 24px;
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+  }
+
+  .eyebrow {
+    font-size: 0.58rem;
+    letter-spacing: 0.42em;
+  }
+}
+
+/* Extra-small devices (≤ 380px wide) */
+@media (max-width: 380px) {
+  .text-christmas {
+    font-size: clamp(2.3rem, 14vw, 5rem);
+  }
+
+  .text-year {
+    font-size: clamp(5rem, 28vw, 10rem);
+  }
+
+  .sound-toggle {
+    padding: 7px 12px;
+    font-size: 0.5rem;
+  }
+}
+
+/* Landscape phones (short viewports) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .text-newyear {
+    transform: translate(-50%, -50%) translateY(-8vh) scale(0.98);
+  }
+
+  .text-year {
+    transform: translate(-50%, -50%) translateY(8vh) scale(0.96);
+  }
+
+  [data-chapter="newyear"] .text-newyear {
+    transform: translate(-50%, -50%) translateY(-8vh) scale(1);
+  }
+
+  [data-chapter="newyear"] .text-year {
+    transform: translate(-50%, -50%) translateY(8vh) scale(1);
+  }
+
+  .caption {
+    bottom: 3vh;
+  }
+
+  .scroll-hint {
+    display: none;
+  }
+}
